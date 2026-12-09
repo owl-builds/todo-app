@@ -114,11 +114,18 @@ export function createUI() {
     toastMessage: document.getElementById('toast-message'),
     toastUndoBtn: document.getElementById('toast-undo-btn'),
     toastProgress: document.getElementById('toast-progress'),
+    exportJsonBtn: document.getElementById('export-json-btn'),
+    importJsonBtn: document.getElementById('import-json-btn'),
+    importFileInput: document.getElementById('import-file-input'),
+    shortcutsBtn: document.getElementById('shortcuts-btn'),
+    shortcutsModal: document.getElementById('shortcuts-modal'),
+    shortcutsCloseBtn: document.getElementById('shortcuts-close-btn'),
     liveRegion: document.getElementById('sr-live-region'),
   };
 
   let toastTimer = null;
   let toastActionHandler = null;
+  let lastFocusedBeforeModal = null;
 
   function renderTheme(theme) {
     document.documentElement.dataset.theme = theme;
@@ -437,14 +444,16 @@ export function createUI() {
     els.taskList.appendChild(fragment);
   }
 
-  function showToast({ message, onUndo, onExpire, durationMs = 5000 }) {
+  function showToast({ message, onUndo = null, onExpire = null, durationMs = 5000, variant = 'default' }) {
     if (toastTimer) {
       clearTimeout(toastTimer);
       toastTimer = null;
     }
 
-    toastActionHandler = onUndo;
+    toastActionHandler = typeof onUndo === 'function' ? onUndo : null;
     els.toastMessage.textContent = message;
+    els.toastUndoBtn.hidden = toastActionHandler === null;
+    els.toast.classList.toggle('is-error', variant === 'error');
     els.toast.hidden = false;
     els.toast.classList.remove('is-visible');
     els.toastProgress.style.animation = 'none';
@@ -466,8 +475,43 @@ export function createUI() {
       toastTimer = null;
     }
     toastActionHandler = null;
-    els.toast.classList.remove('is-visible');
+    els.toast.classList.remove('is-visible', 'is-error');
     els.toast.hidden = true;
+  }
+
+  function openShortcutsModal() {
+    if (!els.shortcutsModal.hidden) {
+      return;
+    }
+    lastFocusedBeforeModal =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    els.shortcutsModal.hidden = false;
+    els.shortcutsCloseBtn.focus();
+  }
+
+  function closeShortcutsModal() {
+    if (els.shortcutsModal.hidden) {
+      return;
+    }
+    els.shortcutsModal.hidden = true;
+    if (lastFocusedBeforeModal && document.contains(lastFocusedBeforeModal)) {
+      lastFocusedBeforeModal.focus();
+    }
+    lastFocusedBeforeModal = null;
+  }
+
+  function isShortcutsModalOpen() {
+    return !els.shortcutsModal.hidden;
+  }
+
+  function focusTaskOrInput(targetIndex) {
+    const checks = els.taskList.querySelectorAll('.task-item:not(.is-removing) .task-check');
+    if (checks.length > 0) {
+      const safeIndex = Math.max(0, Math.min(targetIndex, checks.length - 1));
+      checks[safeIndex].focus({ preventScroll: true });
+      return;
+    }
+    els.input.focus({ preventScroll: true });
   }
 
   els.toastUndoBtn.addEventListener('click', () => {
@@ -497,6 +541,10 @@ export function createUI() {
     renderTaskList,
     showToast,
     hideToast,
+    openShortcutsModal,
+    closeShortcutsModal,
+    isShortcutsModalOpen,
+    focusTaskOrInput,
     announce,
   };
 }

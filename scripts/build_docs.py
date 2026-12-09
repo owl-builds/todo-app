@@ -269,9 +269,14 @@ def capture_docs_screenshots(base_url: str) -> dict[str, Path]:
     }
 
 
-def build_presentation_pdf(shots: dict[str, Path], unit_count: int = 19, e2e_count: int = 8) -> Path:
+def build_presentation_pdf(
+    shots: dict[str, Path],
+    unit_count: int = 23,
+    e2e_count: int = 9,
+    qa_dir: Path = QA_PDF_DIR,
+) -> Path:
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
-    QA_PDF_DIR.mkdir(parents=True, exist_ok=True)
+    qa_dir.mkdir(parents=True, exist_ok=True)
     pdf_out = DOCS_DIR / "presentation.pdf"
 
     html = TEMPLATE_PATH.read_text(encoding="utf-8")
@@ -299,7 +304,7 @@ def build_presentation_pdf(shots: dict[str, Path], unit_count: int = 19, e2e_cou
                 slides = page.locator("section.slide")
                 slide_count = slides.count()
                 for idx in range(slide_count):
-                    slides.nth(idx).screenshot(path=str(QA_PDF_DIR / f"slide_{idx + 1}.png"))
+                    slides.nth(idx).screenshot(path=str(qa_dir / f"slide_{idx + 1}.png"))
 
                 page.pdf(
                     path=str(pdf_out),
@@ -504,10 +509,16 @@ def record_demo_video(base_url: str) -> tuple[Path, Path | None]:
 
 def main() -> int:
     pdf_only = "--pdf-only" in sys.argv
+    qa_dir = QA_PDF_DIR
+    if "--qa-dir" in sys.argv:
+        idx = sys.argv.index("--qa-dir")
+        if idx + 1 < len(sys.argv):
+            qa_dir = ROOT_DIR / sys.argv[idx + 1]
+
     with local_static_server(ROOT_DIR) as base_url:
         shots = capture_docs_screenshots(base_url)
         print("Screenshots saved:", ", ".join(p.name for p in shots.values()))
-        build_presentation_pdf(shots, unit_count=19, e2e_count=8)
+        build_presentation_pdf(shots, unit_count=23, e2e_count=9, qa_dir=qa_dir)
         if not pdf_only:
             record_demo_video(base_url)
     return 0

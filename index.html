@@ -9,7 +9,9 @@
   <meta property="og:description" content="Быстрый и аккуратный To-Do List без лишнего шума, полностью автономный на HTML, CSS и Vanilla JS.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://owl-builds.github.io/todo-app/">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234f46e5'/%3E%3Cpath d='M9.5 16.5l4.2 4.3 8.8-9.3' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <script>
     (function () {
       try {
@@ -199,11 +201,61 @@
       </section>
     </main>
 
-    <footer class="app-footer" aria-label="Горячие клавиши">
-      <span class="kbd-hint"><kbd>Enter</kbd> добавить</span>
-      <span class="kbd-hint"><kbd>/</kbd> поиск</span>
-      <span class="kbd-hint"><kbd>Esc</kbd> отмена</span>
+    <footer class="app-footer" aria-label="Горячие клавиши и резервное копирование">
+      <div class="footer-hints">
+        <span class="kbd-hint"><kbd>Enter</kbd> добавить</span>
+        <span class="kbd-hint"><kbd>/</kbd> поиск</span>
+        <span class="kbd-hint"><kbd>Esc</kbd> отмена</span>
+        <span class="kbd-hint"><kbd>?</kbd> клавиши</span>
+      </div>
+      <div class="footer-actions">
+        <button id="export-json-btn" class="footer-link" type="button">Экспорт JSON</button>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <button id="import-json-btn" class="footer-link" type="button">Импорт JSON</button>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <button
+          id="shortcuts-btn"
+          class="footer-link footer-help-btn"
+          type="button"
+          aria-label="Горячие клавиши"
+          title="Горячие клавиши (?)"
+        >?</button>
+        <input id="import-file-input" type="file" accept="application/json,.json" hidden>
+      </div>
     </footer>
+  </div>
+
+  <div
+    id="shortcuts-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="shortcuts-title"
+    hidden
+  >
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="shortcuts-title" class="modal-title">Горячие клавиши</h2>
+        <button
+          id="shortcuts-close-btn"
+          class="icon-btn"
+          type="button"
+          aria-label="Закрыть окно горячих клавиш"
+          title="Закрыть (Esc)"
+        >
+          <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M6 6l8 8M14 6l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <ul class="shortcuts-list">
+        <li><span>Добавить задачу или сохранить правку</span><kbd>Enter</kbd></li>
+        <li><span>Перейти к поиску по задачам</span><kbd>/</kbd></li>
+        <li><span>Очистить поиск, отменить правку или закрыть окно</span><kbd>Esc</kbd></li>
+        <li><span>Открыть или закрыть эту подсказку</span><kbd>?</kbd></li>
+        <li><span>Быстро открыть редактирование задачи</span><kbd>2x клик</kbd></li>
+      </ul>
+    </div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden>

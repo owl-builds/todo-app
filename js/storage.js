@@ -176,3 +176,75 @@ function safeRemove(storage, key) {
     // Игнорируем ошибку очистки при недоступном хранилище.
   }
 }
+
+/**
+ * Формирует читаемый JSON для резервного копирования задач.
+ */
+export function serializeBackup(tasks) {
+  const cleanTasks = [];
+  const seenIds = new Set();
+  for (const item of Array.isArray(tasks) ? tasks : []) {
+    const clean = sanitizeTask(item);
+    if (clean && !seenIds.has(clean.id)) {
+      seenIds.add(clean.id);
+      cleanTasks.push(clean);
+    }
+  }
+
+  return JSON.stringify(
+    {
+      version: SCHEMA_VERSION,
+      exportedAt: new Date().toISOString(),
+      tasks: cleanTasks,
+    },
+    null,
+    2
+  );
+}
+
+/**
+ * Валидирует и разбирает JSON-файл резервной копии.
+ * Не изменяет текущие данные при ошибке формата или схемы.
+ */
+export function parseBackupJson(rawText) {
+  if (typeof rawText !== 'string' || rawText.trim().length === 0) {
+    return { ok: false, error: 'empty_file' };
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch {
+    return { ok: false, error: 'invalid_json' };
+  }
+
+  if (
+    !parsed ||
+    typeof parsed !== 'object' ||
+    Array.isArray(parsed) ||
+    parsed.version !== SCHEMA_VERSION ||
+    !Array.isArray(parsed.tasks)
+  ) {
+    return { ok: false, error: 'invalid_schema' };
+  }
+
+  const seenIds = new Set();
+  const cleanTasks = [];
+  let droppedCount = 0;
+
+  for (const item of parsed.tasks) {
+    const clean = sanitizeTask(item);
+    if (!clean || seenIds.has(clean.id)) {
+      droppedCount += 1;
+      continue;
+    }
+    seenIds.add(clean.id);
+    cleanTasks.push(clean);
+  }
+
+  if (parsed.tasks.length > 0 && cleanTasks.length === 0) {
+    return { ok: false, error: 'invalid_tasks' };
+  }
+
+  return { ok: true, tasks: cleanTasks, droppedCount };
+}

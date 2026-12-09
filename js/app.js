@@ -8,6 +8,8 @@ import {
   saveTasks,
   loadTheme,
   saveTheme,
+  serializeBackup,
+  parseBackupJson,
 } from './storage.js';
 import { createStore } from './store.js';
 import { createUI } from './ui.js';
@@ -29,6 +31,31 @@ function resolveInitialTheme() {
   const prefersDark =
     window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   return prefersDark ? 'dark' : 'light';
+}
+
+function registerServiceWorker() {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+    return;
+  }
+  const isSecureContext =
+    window.location.protocol === 'https:' ||
+    window.location.hostname === '127.0.0.1' ||
+    window.location.hostname === 'localhost';
+  if (!isSecureContext) {
+    return;
+  }
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.warn('[pwa] Не удалось зарегистрировать Service Worker:', err);
+    });
+  });
+}
+
+function formatBackupFilename(date = new Date()) {
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  return `todo-backup-${yyyy}-${mm}-${dd}.json`;
 }
 
 function initApp() {
@@ -157,6 +184,9 @@ function initApp() {
   }
 
   function handleDelete(id, listItemEl) {
+    const visibleBefore = store.getVisibleTasks();
+    const deletedIndex = visibleBefore.findIndex((item) => item.id === id);
+
     const res = store.deleteTask(id);
     if (!res.ok) {
       return;
@@ -179,16 +209,72 @@ function initApp() {
       search: store.getSearch(),
     });
 
-    if (!listItemEl || prefersReducedMotion()) {
+    const finishRemoval = () => {
       render();
+      ui.focusTaskOrInput(deletedIndex === -1 ? 0 : deletedIndex);
+    };
+
+    if (!listItemEl || prefersReducedMotion()) {
+      finishRemoval();
       return;
     }
 
     listItemEl.classList.add('is-removing');
     listItemEl.setAttribute('aria-hidden', 'true');
-    setTimeout(() => {
-      render();
-    }, REMOVE_ANIMATION_MS);
+    setTimeout(finishRemoval, REMOVE_ANIMATION_MS);
+  }
+
+  function handleExportJson() {
+    const json = serializeBackup(store.getTasks());
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = formatBackupFilename();
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    ui.announce('Резервная копия JSON сохранена');
+  }
+
+  async function handleImportFile(event) {
+    const input = event.target;
+    const file = input.files && input.files[0];
+    if (!file) {
+      return;
+    }
+
+    try {
+      const text = await file.text();
+      const parsed = parseBackupJson(text);
+      if (!parsed.ok) {
+        ui.showToast({
+          message: 'Не удалось импортировать JSON: проверьте формат файла.',
+          variant: 'error',
+          durationMs: UNDO_DURATION_MS,
+        });
+        ui.announce('Ошибка импорта JSON');
+        return;
+      }
+
+      const res = store.importTasks(parsed.tasks);
+      if (res.ok) {
+        editingId = null;
+        persist();
+        render();
+        triggerUndoToast(res.undo.message);
+        ui.announce(res.undo.message);
+      }
+    } catch {
+      ui.showToast({
+        message: 'Не удалось прочитать выбранный файл.',
+        variant: 'error',
+        durationMs: UNDO_DURATION_MS,
+      });
+    } finally {
+      input.value = '';
+    }
   }
 
   function handleClearCompleted() {
@@ -280,12 +366,36 @@ function initApp() {
     render();
   });
   ui.els.themeToggle.addEventListener('click', handleThemeToggle);
+  ui.els.exportJsonBtn.addEventListener('click', handleExportJson);
+  ui.els.importJsonBtn.addEventListener('click', () => ui.els.importFileInput.click());
+  ui.els.importFileInput.addEventListener('change', handleImportFile);
+  ui.els.shortcutsBtn.addEventListener('click', () => ui.openShortcutsModal());
+  ui.els.shortcutsCloseBtn.addEventListener('click', () => ui.closeShortcutsModal());
+  ui.els.shortcutsModal.addEventListener('click', (event) => {
+    if (event.target === ui.els.shortcutsModal) {
+      ui.closeShortcutsModal();
+    }
+  });
 
-  // Горячая клавиша "/" для быстрого фокуса на поиске
+  // Горячие клавиши: "/" для поиска, "?" для справки, "Esc" для закрытия модалки
   document.addEventListener('keydown', (event) => {
-    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) {
+    if (ui.isShortcutsModalOpen()) {
+      if (event.key === 'Escape' || event.key === '?') {
+        event.preventDefault();
+        ui.closeShortcutsModal();
+        return;
+      }
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        ui.els.shortcutsCloseBtn.focus();
+      }
       return;
     }
+
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+
     const target = event.target;
     const isEditable =
       target instanceof HTMLElement &&
@@ -294,13 +404,21 @@ function initApp() {
         target.tagName === 'SELECT' ||
         target.isContentEditable);
 
-    if (isEditable || ui.els.toolbar.hidden) {
+    if (isEditable) {
       return;
     }
 
-    event.preventDefault();
-    ui.els.searchInput.focus();
-    ui.els.searchInput.select();
+    if (event.key === '?') {
+      event.preventDefault();
+      ui.openShortcutsModal();
+      return;
+    }
+
+    if (event.key === '/' && !ui.els.toolbar.hidden) {
+      event.preventDefault();
+      ui.els.searchInput.focus();
+      ui.els.searchInput.select();
+    }
   });
 
   // Синхронизация задач и темы между открытыми вкладками
@@ -336,6 +454,7 @@ function initApp() {
   }
 
   render();
+  registerServiceWorker();
 }
 
 initApp();

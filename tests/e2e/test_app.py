@@ -452,6 +452,48 @@ def test_stress_100_tasks_and_mobile_overflow_and_corrupted_storage(
         ctx_s.close()
 
 
+def test_shortcuts_modal_and_smart_focus(browser: Browser, base_url: str) -> None:
+    ctx, page, errors = open_clean_context(browser, width=1440, height=900)
+    try:
+        page.goto(base_url, wait_until="networkidle")
+
+        # Открытие модалки горячих клавиш по "?" вне полей ввода
+        page.locator(".app-title").click()
+        page.keyboard.press("?")
+        expect(page.locator("#shortcuts-modal")).to_be_visible()
+        expect(page.locator("#shortcuts-close-btn")).to_be_focused()
+
+        # Закрытие по Esc
+        page.keyboard.press("Escape")
+        expect(page.locator("#shortcuts-modal")).to_be_hidden()
+
+        # Открытие кликом по кнопке "?" в футере и закрытие кликом по фону с возвратом фокуса
+        page.locator("#shortcuts-btn").click()
+        expect(page.locator("#shortcuts-modal")).to_be_visible()
+        page.locator("#shortcuts-modal").click(position={"x": 10, "y": 10})
+        expect(page.locator("#shortcuts-modal")).to_be_hidden()
+        expect(page.locator("#shortcuts-btn")).to_be_focused()
+
+        # Умный перенос фокуса при удалении задачи: на следующую задачу, затем в #task-input
+        add_task_ui(page, "Первая для фокуса")
+        add_task_ui(page, "Вторая для фокуса")
+        expect(page.locator(".task-item")).to_have_count(2)
+
+        # Удаляем верхнюю ("Вторая для фокуса") -> фокус должен перейти на оставшийся чекбокс
+        page.locator(".task-item").first.locator(".delete-btn").click()
+        expect(page.locator(".task-item")).to_have_count(1)
+        expect(page.locator(".task-item").first.locator(".task-check")).to_be_focused()
+
+        # Удаляем последнюю задачу -> фокус должен перейти в поле ввода #task-input
+        page.locator(".task-item").first.locator(".delete-btn").click()
+        expect(page.locator(".task-item")).to_have_count(0)
+        expect(page.locator("#task-input")).to_be_focused()
+
+        errors.assert_clean("shortcuts_and_focus")
+    finally:
+        ctx.close()
+
+
 def main() -> int:
     tests = [
         ("CRUD + reload (Desktop / Tablet / Mobile)", test_crud_with_reloads_across_viewports),
@@ -462,6 +504,7 @@ def main() -> int:
         ("Межвкладочная синхронизация (storage event)", test_cross_tab_sync),
         ("Защита от XSS-инъекций", test_xss_safety),
         ("Битый localStorage, 360px overflow, A11y и 100 задач", test_stress_100_tasks_and_mobile_overflow_and_corrupted_storage),
+        ("Модалка горячих клавиш (?) и умный перенос фокуса", test_shortcuts_modal_and_smart_focus),
     ]
 
     passed = 0

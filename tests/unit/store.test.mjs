@@ -10,6 +10,8 @@ import {
   loadTheme,
   saveTheme,
   sanitizeTask,
+  serializeBackup,
+  parseBackupJson,
 } from '../../js/storage.js';
 
 function createMemoryStorage(initial = {}) {
@@ -275,6 +277,37 @@ describe('store.js: базовая логика и валидация', () => {
       ['Из другой вкладки']
     );
   });
+
+  it('importTasks заменяет список, сбрасывает фильтры и откатывается через Undo', () => {
+    const store = createStore();
+    store.addTask('Старая задача 1', 'high');
+    store.addTask('Старая задача 2', 'low');
+    store.setFilter('completed');
+    store.setSearch('поиск');
+
+    const imported = [
+      { id: 'imp-1', title: 'Импорт 1', completed: false, priority: 'high', createdAt: 10, updatedAt: 10 },
+      { id: 'imp-2', title: 'Импорт 2', completed: true, priority: 'normal', createdAt: 20, updatedAt: 20 },
+    ];
+    const res = store.importTasks(imported);
+    assert.equal(res.ok, true);
+    assert.equal(res.count, 2);
+    assert.equal(store.getFilter(), 'all');
+    assert.equal(store.getSearch(), '');
+    assert.equal(store.hasUndo(), true);
+    assert.deepEqual(
+      store.getTasks().map((t) => t.id),
+      ['imp-1', 'imp-2']
+    );
+
+    const undone = store.undo();
+    assert.equal(undone.ok, true);
+    assert.equal(undone.type, 'import');
+    assert.deepEqual(
+      store.getTasks().map((t) => t.title),
+      ['Старая задача 2', 'Старая задача 1']
+    );
+  });
 });
 
 describe('storage.js: сериализация, валидация и отказоустойчивость', () => {
@@ -360,5 +393,47 @@ describe('storage.js: сериализация, валидация и отказ
     assert.equal(loadTheme(mem), 'dark');
     assert.equal(saveTheme('neon', mem), false);
     assert.equal(mem.getItem(THEME_KEY), 'dark');
+  });
+
+  it('serializeBackup и parseBackupJson корректно экспортируют и валидируют бэкап', () => {
+    const rawList = [
+      { id: 'b-1', title: 'Бэкап 1', completed: false, priority: 'high', createdAt: 10, updatedAt: 10 },
+      { id: 'b-1', title: 'Дубликат', completed: false, priority: 'low', createdAt: 11, updatedAt: 11 },
+      { id: 'b-2', title: 'Бэкап 2', completed: true, priority: 'low', createdAt: 20, updatedAt: 25 },
+    ];
+    const json = serializeBackup(rawList);
+    const parsed = parseBackupJson(json);
+    assert.equal(parsed.ok, true);
+    assert.equal(parsed.droppedCount, 0);
+    assert.equal(parsed.tasks.length, 2);
+    assert.equal(parsed.tasks[0].title, 'Бэкап 1');
+    assert.equal(parsed.tasks[1].completed, true);
+  });
+
+  it('parseBackupJson отклоняет пустой файл, битый JSON, неверную схему и мусорный массив', () => {
+    assert.deepEqual(parseBackupJson(''), { ok: false, error: 'empty_file' });
+    assert.deepEqual(parseBackupJson('{broken'), { ok: false, error: 'invalid_json' });
+    assert.deepEqual(parseBackupJson('{"version":2,"tasks":[]}'), { ok: false, error: 'invalid_schema' });
+    assert.deepEqual(parseBackupJson('[]'), { ok: false, error: 'invalid_schema' });
+    assert.deepEqual(parseBackupJson('{"version":1,"tasks":[null,{"id":""}]}'), {
+      ok: false,
+      error: 'invalid_tasks',
+    });
+  });
+
+  it('parseBackupJson восстанавливает валидные записи из частично поврежденного бэкапа', () => {
+    const mixed = JSON.stringify({
+      version: 1,
+      tasks: [
+        { id: 'good-1', title: '  Валидная задача  ', completed: false, priority: 'high', createdAt: 1 },
+        { id: 'bad-empty', title: '   ' },
+        null,
+      ],
+    });
+    const parsed = parseBackupJson(mixed);
+    assert.equal(parsed.ok, true);
+    assert.equal(parsed.droppedCount, 2);
+    assert.equal(parsed.tasks.length, 1);
+    assert.equal(parsed.tasks[0].title, 'Валидная задача');
   });
 });

@@ -1,5 +1,6 @@
 _qa_artifacts/
 MORNING_BRIEF.md
+BRIEFING_QA.md
 __pycache__/
 *.pyc
 *.pyo

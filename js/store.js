@@ -75,6 +75,35 @@ export function createStore({ initialTasks = [], now = () => Date.now() } = {}) 
       return this.getTasks();
     },
 
+    importTasks(nextTasks) {
+      if (!Array.isArray(nextTasks)) {
+        return { ok: false, error: 'invalid_tasks' };
+      }
+
+      const message =
+        nextTasks.length === 0
+          ? 'Импортирован пустой список'
+          : `Импортировано задач: ${nextTasks.length}`;
+
+      undoSlot = {
+        type: 'import',
+        count: nextTasks.length,
+        message,
+        snapshot: cloneTasks(tasks),
+      };
+
+      tasks = cloneTasks(nextTasks);
+      lastTimestamp = tasks.reduce((acc, item) => Math.max(acc, item.createdAt || 0), lastTimestamp);
+      filter = 'all';
+      search = '';
+
+      return {
+        ok: true,
+        count: tasks.length,
+        undo: { type: undoSlot.type, count: tasks.length, message },
+      };
+    },
+
     addTask(rawTitle, priority = 'normal') {
       const check = validateTitle(rawTitle);
       if (!check.ok) {

@@ -653,10 +653,10 @@
   <section class="slide">
     <div class="cover-grid">
       <div>
-        <span class="eyebrow">Web-приложение · Vanilla JS · GitHub Pages</span>
+        <span class="eyebrow">Offline PWA · Vanilla JS · GitHub Pages</span>
         <h1 class="cover-title">Список задач</h1>
         <p class="cover-desc">
-          Минималистичный менеджер задач в эстетике Linear и Things 3. Работает полностью автономно в браузере без фреймворков и внешних CDN, сохраняет данные в localStorage и адаптируется под любой экран от 360px.
+          Минималистичный менеджер задач в эстетике Linear и Things 3. Работает автономно без фреймворков и CDN, поддерживает оффлайн-режим (Service Worker), JSON-бэкап и контраст WCAG AA в обеих темах.
         </p>
 
         <div class="link-stack">
@@ -678,16 +678,16 @@
 
         <div class="kpi-row">
           <div class="kpi-box">
-            <div class="kpi-val">0 CDN</div>
-            <div class="kpi-cap">Чистые HTML/CSS/JS</div>
+            <div class="kpi-val">23.8 КБ</div>
+            <div class="kpi-cap">Вес в gzip (0 CDN)</div>
           </div>
           <div class="kpi-box">
             <div class="kpi-val">{{UNIT_COUNT}} + {{E2E_COUNT}}</div>
             <div class="kpi-cap">Unit и E2E тесты</div>
           </div>
           <div class="kpi-box">
-            <div class="kpi-val">2 темы</div>
-            <div class="kpi-cap">Светлая и темная</div>
+            <div class="kpi-val">WCAG AA</div>
+            <div class="kpi-cap">Offline PWA + CI</div>
           </div>
         </div>
       </div>
@@ -826,25 +826,25 @@
           <div class="mod-card">
             <span class="mod-tag">js/storage.js</span>
             <p class="mod-desc">
-              Чтение и запись версионированного JSON в localStorage, санитизация полей задач, восстановление после битых данных и обработка QuotaExceededError.
+              Версионированный JSON в localStorage, экспорт/импорт резервных копий, санитизация полей задач, восстановление после сбоев и защита от QuotaExceededError.
             </p>
           </div>
           <div class="mod-card">
             <span class="mod-tag">js/store.js</span>
             <p class="mod-desc">
-              Чистая бизнес-логика без DOM: CRUD, валидация лимита 280 символов, фильтры, поиск, 3 сортировки, Undo-слот и генератор примеров.
+              Чистая бизнес-логика без DOM: CRUD, лимит 280 символов, фильтры, поиск, 3 сортировки, Undo-слот (удаление, очистка, импорт) и генератор примеров.
             </p>
           </div>
           <div class="mod-card">
             <span class="mod-tag">js/ui.js</span>
             <p class="mod-desc">
-              Построение DOM через createElement и textContent, встроенные SVG-иконки, рендер пустых состояний, режима правки и Undo-тоста.
+              Рендер строго через createElement и textContent, встроенные SVG, модалка горячих клавиш ?, умный фокус после удаления и Undo-тост.
             </p>
           </div>
           <div class="mod-card">
-            <span class="mod-tag">js/app.js</span>
+            <span class="mod-tag">js/app.js + sw.js</span>
             <p class="mod-desc">
-              Связывает модули, обрабатывает события формы, горячие клавиши (/, Enter, Esc), переключение темы и синхронизацию вкладок (storage event).
+              Связывает модули, горячие клавиши (/, ?, Esc), синхронизацию вкладок и Service Worker (Network-First) для полноценной работы без интернета.
             </p>
           </div>
         </div>
@@ -890,11 +890,11 @@
           </div>
 
           <ul class="qa-list">
-            <li><span class="qa-dot"></span><span>CRUD с реальным F5 на Desktop, Tablet и Mobile 360px</span></li>
-            <li><span class="qa-dot"></span><span>Стресс-тест на 100 задач и перенос 180-символьного слова</span></li>
-            <li><span class="qa-dot"></span><span>Межвкладочная синхронизация, XSS и битый localStorage</span></li>
-            <li><span class="qa-dot"></span><span>Строго 0 console.error, 0 pageerror, 0 HTTP 4xx/5xx</span></li>
-            <li><span class="qa-dot"></span><span>2 раунда визуального аудита скриншотов до финального релиза</span></li>
+            <li><span class="qa-dot"></span><span>WCAG AA: светлая от 4.86:1, темная от 5.61:1</span></li>
+            <li><span class="qa-dot"></span><span>Вес 87.9 КБ (23.8 КБ gzip), 0 CDN и 0 innerHTML</span></li>
+            <li><span class="qa-dot"></span><span>Offline PWA: reload и CRUD без сети + JSON-бэкап</span></li>
+            <li><span class="qa-dot"></span><span>Бенчмарк 500 задач (533 мс) и матрица 5 экранов + zoom 200%</span></li>
+            <li><span class="qa-dot"></span><span>GitHub Actions CI на каждый push, 0 ошибок консоли</span></li>
           </ul>
         </div>
 
@@ -945,9 +945,9 @@
         <span class="ai-step">ЭТАП 03</span>
         <h3>Автотесты и аудит</h3>
         <p>
-          Сгенерированы 19 unit-тестов и 8 E2E-сценариев на Playwright. Проведены 2 раунда осмотра скриншотов на 1440px и 360px с исправлением контраста, селекта и отступов.
+          Написаны 23 unit-теста, 9 E2E-сценариев и аудит check_quality.py (WCAG AA, 500 задач, оффлайн PWA, 5 экранов + zoom 200%), подключен GitHub Actions CI.
         </p>
-        <div class="ai-pill">node --test + Playwright</div>
+        <div class="ai-pill">CI + Playwright + WCAG</div>
       </article>
 
       <article class="ai-card">
