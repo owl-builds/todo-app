@@ -1,0 +1,10 @@
+_qa_artifacts/
+MORNING_BRIEF.md
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.temp/
+.DS_Store
+Thumbs.db
+*.log

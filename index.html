@@ -1,11 +1,221 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pre-flight OK</title>
+  <title>Список задач</title>
+  <meta name="description" content="Минималистичный список задач с приоритетами, поиском, фильтрами, темной темой и сохранением в localStorage.">
+  <meta property="og:title" content="Список задач">
+  <meta property="og:description" content="Быстрый и аккуратный To-Do List без лишнего шума, полностью автономный на HTML, CSS и Vanilla JS.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://owl-builds.github.io/todo-app/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234f46e5'/%3E%3Cpath d='M9.5 16.5l4.2 4.3 8.8-9.3' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('todo_app_theme_v1');
+        var theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  Pre-flight OK
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none">
+            <path d="M4.5 10.5L8.2 14.2L15.5 6.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1 class="app-title">Список задач</h1>
+          <p class="app-subtitle">Фокус на главном без лишнего шума</p>
+        </div>
+      </div>
+
+      <button
+        id="theme-toggle"
+        class="theme-btn"
+        type="button"
+        aria-label="Переключить тему оформления"
+        title="Переключить тему оформления"
+      >
+        <span id="theme-icon-slot"></span>
+      </button>
+    </header>
+
+    <main>
+      <section class="composer-card" aria-label="Новая задача">
+        <form id="task-form" novalidate>
+          <div class="composer-input-row">
+            <label for="task-input" class="sr-only">Текст новой задачи</label>
+            <input
+              id="task-input"
+              class="task-input"
+              type="text"
+              maxlength="280"
+              autocomplete="off"
+              placeholder="Что нужно сделать сегодня?"
+            >
+          </div>
+
+          <div class="composer-footer">
+            <div id="priority-picker" class="priority-pills" role="group" aria-label="Приоритет новой задачи">
+              <button type="button" class="priority-pill priority-low" data-priority="low" aria-pressed="false">
+                <span class="priority-dot" aria-hidden="true"></span>
+                <span>Низкий</span>
+              </button>
+              <button type="button" class="priority-pill priority-normal is-active" data-priority="normal" aria-pressed="true">
+                <span class="priority-dot" aria-hidden="true"></span>
+                <span>Обычный</span>
+              </button>
+              <button type="button" class="priority-pill priority-high" data-priority="high" aria-pressed="false">
+                <span class="priority-dot" aria-hidden="true"></span>
+                <span>Высокий</span>
+              </button>
+            </div>
+
+            <div class="composer-meta">
+              <span id="char-counter" class="char-counter" aria-live="polite" hidden></span>
+              <button id="add-task-btn" class="btn btn-primary" type="submit">Добавить</button>
+            </div>
+          </div>
+
+          <p id="input-error" class="input-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section id="progress-section" class="progress-section" aria-label="Прогресс выполнения" hidden>
+        <div class="progress-header">
+          <span id="progress-text">Выполнено 0 из 0</span>
+          <span id="progress-percent" class="progress-percent">0%</span>
+        </div>
+        <div
+          id="progress-track"
+          class="progress-track"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          aria-label="Доля выполненных задач"
+        >
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </section>
+
+      <section id="toolbar" class="toolbar" aria-label="Фильтры, поиск и сортировка" hidden>
+        <div class="toolbar-row">
+          <div id="filter-group" class="filter-group" role="group" aria-label="Фильтр задач">
+            <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">
+              <span>Все</span>
+              <span id="count-all" class="filter-count">0</span>
+            </button>
+            <button type="button" class="filter-btn" data-filter="active" aria-pressed="false">
+              <span>Активные</span>
+              <span id="count-active" class="filter-count">0</span>
+            </button>
+            <button type="button" class="filter-btn" data-filter="completed" aria-pressed="false">
+              <span>Выполненные</span>
+              <span id="count-completed" class="filter-count">0</span>
+            </button>
+          </div>
+
+          <button id="clear-completed-btn" class="clear-completed-btn" type="button" hidden>
+            Очистить выполненные
+          </button>
+        </div>
+
+        <div class="search-sort-row">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.7" />
+              <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+            <label for="search-input" class="sr-only">Поиск по задачам</label>
+            <input
+              id="search-input"
+              class="search-input"
+              type="search"
+              autocomplete="off"
+              placeholder="Поиск по задачам"
+            >
+            <span class="search-kbd" aria-hidden="true">/</span>
+            <button
+              id="search-clear"
+              class="search-clear"
+              type="button"
+              aria-label="Очистить поиск"
+              title="Очистить поиск"
+              hidden
+            >
+              <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M6 6l8 8M14 6l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+
+          <label for="sort-select" class="sr-only">Сортировка задач</label>
+          <select id="sort-select" class="sort-select" aria-label="Сортировка задач">
+            <option value="newest">Сначала новые</option>
+            <option value="priority">По приоритету</option>
+            <option value="active">Сначала активные</option>
+          </select>
+        </div>
+      </section>
+
+      <section aria-label="Задачи">
+        <ul id="task-list" class="task-list" hidden></ul>
+
+        <div id="empty-initial" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect x="4" y="4" width="16" height="16" rx="4" stroke="currentColor" stroke-width="1.8" />
+              <path d="M8.5 12.2l2.3 2.3 4.7-4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h2 class="empty-title">Список задач пока пуст</h2>
+          <p class="empty-text">Добавьте первую задачу выше или загрузите готовый набор, чтобы сразу оценить интерфейс.</p>
+          <button id="load-samples-btn" class="btn btn-secondary" type="button">Загрузить примеры</button>
+        </div>
+
+        <div id="empty-filtered" class="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="1.8" />
+              <path d="M15.8 15.8L20 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h2 class="empty-title">Ничего не найдено</h2>
+          <p id="empty-filtered-text" class="empty-text">По текущим условиям задач нет.</p>
+          <button id="reset-filters-btn" class="btn btn-secondary" type="button">Сбросить фильтр</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer" aria-label="Горячие клавиши">
+      <span class="kbd-hint"><kbd>Enter</kbd> добавить</span>
+      <span class="kbd-hint"><kbd>/</kbd> поиск</span>
+      <span class="kbd-hint"><kbd>Esc</kbd> отмена</span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <div class="toast-body">
+      <span id="toast-message" class="toast-message"></span>
+      <button id="toast-undo-btn" class="toast-undo-btn" type="button">Отменить</button>
+    </div>
+    <div id="toast-progress" class="toast-progress" aria-hidden="true"></div>
+  </div>
+
+  <div id="sr-live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

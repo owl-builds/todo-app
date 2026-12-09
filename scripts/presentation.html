@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Список задач: презентация проекта</title>
+  <style>
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1280px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Arial, sans-serif;
+      color: #111827;
+      background: #ffffff;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .slide {
+      width: 1280px;
+      height: 720px;
+      position: relative;
+      overflow: hidden;
+      padding: 46px 56px 40px;
+      background: #f7f8fc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .slide:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(79, 70, 229, 0.07), transparent 36%),
+        radial-gradient(circle at 92% 88%, rgba(59, 130, 246, 0.06), transparent 34%);
+      pointer-events: none;
+    }
+
+    .slide > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Общие элементы шапки и подвала слайда */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(79, 70, 229, 0.09);
+      color: #4338ca;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      width: fit-content;
+    }
+
+    .slide-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .slide-title {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      color: #0f172a;
+      margin-top: 10px;
+    }
+
+    .slide-lead {
+      font-size: 15px;
+      color: #4b5563;
+      max-width: 440px;
+      text-align: right;
+      line-height: 1.45;
+    }
+
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid #e4e7ee;
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .slide-footer a {
+      color: #4f46e5;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .slide-num {
+      font-weight: 700;
+      color: #374151;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Рамки скриншотов */
+    .browser-frame {
+      background: #ffffff;
+      border: 1px solid #dce1ec;
+      border-radius: 14px;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.11);
+      overflow: hidden;
+    }
+
+    .browser-frame.dark-frame {
+      background: #141720;
+      border-color: #2c3245;
+    }
+
+    .browser-bar {
+      height: 28px;
+      padding: 0 12px;
+      background: #f3f4f8;
+      border-bottom: 1px solid #e5e7ef;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dark-frame .browser-bar {
+      background: #1b1f2c;
+      border-bottom-color: #2a3042;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #d1d5db;
+    }
+
+    .dark-frame .dot {
+      background: #3d455c;
+    }
+
+    .browser-url {
+      margin-left: 8px;
+      font-size: 11px;
+      color: #6b7280;
+      font-weight: 500;
+    }
+
+    .dark-frame .browser-url {
+      color: #939db2;
+    }
+
+    .browser-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* СЛАЙД 1: Титульный */
+    .cover-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 455px 1fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .cover-title {
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      color: #0f172a;
+      margin: 16px 0 16px;
+    }
+
+    .cover-desc {
+      font-size: 16px;
+      line-height: 1.55;
+      color: #4b5563;
+      margin-bottom: 24px;
+    }
+
+    .link-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .link-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 15px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid #dfe4ef;
+      text-decoration: none;
+      color: #111827;
+    }
+
+    .link-card.primary-link {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #ffffff;
+    }
+
+    .link-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.78;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .link-url {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .link-arrow {
+      font-size: 16px;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .kpi-box {
+      background: #ffffff;
+      border: 1px solid #e4e7ee;
+      border-radius: 11px;
+      padding: 11px 12px;
+    }
+
+    .kpi-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.2;
+    }
+
+    .kpi-cap {
+      font-size: 11.5px;
+      color: #6b7280;
+      margin-top: 3px;
+    }
+
+    .cover-visual {
+      position: relative;
+      padding-bottom: 42px;
+    }
+
+    .cover-main-shot {
+      width: 604px;
+    }
+
+    .cover-dark-inset {
+      position: absolute;
+      right: -8px;
+      bottom: -4px;
+      width: 288px;
+      box-shadow: 0 22px 46px rgba(15, 23, 42, 0.28);
+    }
+
+    /* СЛАЙД 2: Функционал и инструкция */
+    .guide-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .step-card {
+      background: #ffffff;
+      border: 1px solid #e4e7ee;
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(79, 70, 229, 0.1);
+      color: #4f46e5;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .step-body {
+      font-size: 13px;
+      line-height: 1.48;
+      color: #4b5563;
+    }
+
+    .phone-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .phone-frame {
+      width: 256px;
+      background: #111827;
+      border-radius: 28px;
+      padding: 9px;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.2);
+    }
+
+    .phone-screen {
+      border-radius: 20px;
+      overflow: hidden;
+      background: #f6f7f9;
+      height: 440px;
+    }
+
+    .phone-screen img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .phone-caption {
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b7280;
+    }
+
+    /* СЛАЙД 3: Архитектура и QA */
+    .arch-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 26px;
+      align-items: stretch;
+    }
+
+    .arch-left {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .module-flow {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .mod-card {
+      background: #ffffff;
+      border: 1px solid #e4e7ee;
+      border-radius: 13px;
+      padding: 14px 16px;
+    }
+
+    .mod-tag {
+      display: inline-block;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #4f46e5;
+      background: rgba(79, 70, 229, 0.09);
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 7px;
+    }
+
+    .mod-desc {
+      font-size: 12.8px;
+      line-height: 1.45;
+      color: #4b5563;
+    }
+
+    .flow-ribbon {
+      background: #ffffff;
+      border: 1px solid #dfe4ef;
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    .flow-node {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: #f3f4f8;
+      border: 1px solid #e2e6f0;
+      font-family: Consolas, "Courier New", monospace;
+      color: #1f2937;
+    }
+
+    .flow-node.accent-node {
+      background: rgba(79, 70, 229, 0.1);
+      border-color: rgba(79, 70, 229, 0.3);
+      color: #4338ca;
+    }
+
+    .flow-arrow {
+      color: #6366f1;
+      font-weight: 800;
+    }
+
+    .safety-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .safety-card {
+      background: #eef2ff;
+      border: 1px solid #d7defd;
+      border-radius: 13px;
+      padding: 14px 16px;
+    }
+
+    .safety-card h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #312e81;
+      margin-bottom: 5px;
+    }
+
+    .safety-card p {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #374151;
+    }
+
+    .qa-panel {
+      background: #141720;
+      color: #f3f4f8;
+      border-radius: 16px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16);
+    }
+
+    .qa-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+
+    .qa-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .qa-metric {
+      background: #1d2231;
+      border: 1px solid #2b3248;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .qa-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: #a5b4fc;
+      line-height: 1.15;
+    }
+
+    .qa-label {
+      font-size: 11.5px;
+      color: #c5ccd9;
+      margin-top: 3px;
+    }
+
+    .qa-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12.5px;
+      color: #d1d5e2;
+      margin-bottom: 14px;
+    }
+
+    .qa-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.38;
+    }
+
+    .qa-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .qa-mini-shot {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #2d344b;
+      height: 158px;
+    }
+
+    .qa-mini-shot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 42%;
+      display: block;
+    }
+
+    /* СЛАЙД 4: AI-пайплайн */
+    .ai-columns {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .ai-card {
+      background: #ffffff;
+      border: 1px solid #e4e7ee;
+      border-radius: 15px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ai-step {
+      font-size: 12px;
+      font-weight: 800;
+      color: #4f46e5;
+      letter-spacing: 0.06em;
+    }
+
+    .ai-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.25;
+    }
+
+    .ai-card p {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #4b5563;
+    }
+
+    .ai-pill {
+      margin-top: auto;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #f3f4f8;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .ai-summary {
+      background: #ffffff;
+      border: 1px solid #dfe4ef;
+      border-left: 4px solid #4f46e5;
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .ai-summary h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+
+    .ai-summary p {
+      font-size: 13px;
+      line-height: 1.48;
+      color: #4b5563;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- СЛАЙД 1: ТИТУЛЬНЫЙ -->
+  <section class="slide">
+    <div class="cover-grid">
+      <div>
+        <span class="eyebrow">Web-приложение · Vanilla JS · GitHub Pages</span>
+        <h1 class="cover-title">Список задач</h1>
+        <p class="cover-desc">
+          Минималистичный менеджер задач в эстетике Linear и Things 3. Работает полностью автономно в браузере без фреймворков и внешних CDN, сохраняет данные в localStorage и адаптируется под любой экран от 360px.
+        </p>
+
+        <div class="link-stack">
+          <a class="link-card primary-link" href="https://owl-builds.github.io/todo-app/">
+            <div>
+              <span class="link-label">Живое приложение</span>
+              <span class="link-url">owl-builds.github.io/todo-app</span>
+            </div>
+            <span class="link-arrow">&#8594;</span>
+          </a>
+          <a class="link-card" href="https://github.com/owl-builds/todo-app">
+            <div>
+              <span class="link-label">Исходный код на GitHub</span>
+              <span class="link-url">github.com/owl-builds/todo-app</span>
+            </div>
+            <span class="link-arrow">&#8594;</span>
+          </a>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-val">0 CDN</div>
+            <div class="kpi-cap">Чистые HTML/CSS/JS</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val">{{UNIT_COUNT}} + {{E2E_COUNT}}</div>
+            <div class="kpi-cap">Unit и E2E тесты</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val">2 темы</div>
+            <div class="kpi-cap">Светлая и темная</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cover-visual">
+        <div class="browser-frame cover-main-shot">
+          <div class="browser-bar">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="browser-url">https://owl-builds.github.io/todo-app/</span>
+          </div>
+          <img src="{{SHOT_DESKTOP_LIGHT}}" alt="Светлая тема приложения">
+        </div>
+
+        <div class="browser-frame dark-frame cover-dark-inset">
+          <div class="browser-bar">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="browser-url">Темная тема</span>
+          </div>
+          <img src="{{SHOT_DESKTOP_DARK}}" alt="Темная тема приложения">
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Список задач · Презентация проекта</span>
+      <span class="slide-num">01 / 04</span>
+    </div>
+  </section>
+
+  <!-- СЛАЙД 2: ФУНКЦИОНАЛ И ИНСТРУКЦИЯ -->
+  <section class="slide">
+    <div class="slide-top">
+      <div>
+        <span class="eyebrow">Функционал и UX</span>
+        <h2 class="slide-title">Как пользоваться приложением</h2>
+      </div>
+      <p class="slide-lead">
+        Все ключевые действия доступны за 1 клик или с клавиатуры, а интерфейс одинаково удобен на десктопе и смартфоне.
+      </p>
+    </div>
+
+    <div class="guide-grid">
+      <div class="steps-grid">
+        <article class="step-card">
+          <div class="step-head">
+            <span class="step-num">01</span>
+            <h3 class="step-title">Создание и приоритеты</h3>
+          </div>
+          <p class="step-body">
+            Введите задачу (до 280 символов, счетчик появляется с 220), выберите приоритет (Низкий, Обычный, Высокий) и нажмите Enter. Пустые строки отсекаются мягкой подсказкой без alert().
+          </p>
+        </article>
+
+        <article class="step-card">
+          <div class="step-head">
+            <span class="step-num">02</span>
+            <h3 class="step-title">Выполнение и прогресс</h3>
+          </div>
+          <p class="step-body">
+            Клик по SVG-чекбоксу отмечает задачу, приглушает текст и сразу пересчитывает счетчики фильтров и тонкую полосу прогресса.
+          </p>
+        </article>
+
+        <article class="step-card">
+          <div class="step-head">
+            <span class="step-num">03</span>
+            <h3 class="step-title">Сохранение после F5</h3>
+          </div>
+          <p class="step-body">
+            Все изменения мгновенно пишутся в localStorage (ключ todo_app_state_v1) и автоматически синхронизируются между открытыми вкладками.
+          </p>
+        </article>
+
+        <article class="step-card">
+          <div class="step-head">
+            <span class="step-num">04</span>
+            <h3 class="step-title">Поиск, фильтры и сортировка</h3>
+          </div>
+          <p class="step-body">
+            Фильтры Все / Активные / Выполненные показывают точные счетчики. Клавиша / фокусирует поиск, Esc очищает его, а селект меняет порядок задач.
+          </p>
+        </article>
+
+        <article class="step-card">
+          <div class="step-head">
+            <span class="step-num">05</span>
+            <h3 class="step-title">Редактирование и Undo</h3>
+          </div>
+          <p class="step-body">
+            Двойной клик или кнопка карандаша открывают правку текста и приоритета. Удаление и очистка выполненных отменяются через тост в течение 5 секунд.
+          </p>
+        </article>
+
+        <article class="step-card">
+          <div class="step-head">
+            <span class="step-num">06</span>
+            <h3 class="step-title">Тема и быстрый старт</h3>
+          </div>
+          <p class="step-body">
+            Тема подхватывается из системы и переключается кнопкой в шапке без белой вспышки. На пустом экране есть кнопка «Загрузить примеры» в 1 клик.
+          </p>
+        </article>
+      </div>
+
+      <div class="phone-wrap">
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <img src="{{SHOT_MOBILE_LIGHT}}" alt="Мобильная версия 360px">
+          </div>
+        </div>
+        <span class="phone-caption">Мобильный адаптив 360px+, кнопки от 40px</span>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Реализовано без Drag-and-Drop ради чистоты кода и стабильности на тач-экранах</span>
+      <span class="slide-num">02 / 04</span>
+    </div>
+  </section>
+
+  <!-- СЛАЙД 3: АРХИТЕКТУРА И QA -->
+  <section class="slide">
+    <div class="slide-top">
+      <div>
+        <span class="eyebrow">Архитектура и качество</span>
+        <h2 class="slide-title">Модульная структура и автотесты</h2>
+      </div>
+      <p class="slide-lead">
+        Чистое разделение ответственности позволяет тестировать бизнес-логику в Node.js отдельно от браузера.
+      </p>
+    </div>
+
+    <div class="arch-grid">
+      <div class="arch-left">
+        <div class="module-flow">
+          <div class="mod-card">
+            <span class="mod-tag">js/storage.js</span>
+            <p class="mod-desc">
+              Чтение и запись версионированного JSON в localStorage, санитизация полей задач, восстановление после битых данных и обработка QuotaExceededError.
+            </p>
+          </div>
+          <div class="mod-card">
+            <span class="mod-tag">js/store.js</span>
+            <p class="mod-desc">
+              Чистая бизнес-логика без DOM: CRUD, валидация лимита 280 символов, фильтры, поиск, 3 сортировки, Undo-слот и генератор примеров.
+            </p>
+          </div>
+          <div class="mod-card">
+            <span class="mod-tag">js/ui.js</span>
+            <p class="mod-desc">
+              Построение DOM через createElement и textContent, встроенные SVG-иконки, рендер пустых состояний, режима правки и Undo-тоста.
+            </p>
+          </div>
+          <div class="mod-card">
+            <span class="mod-tag">js/app.js</span>
+            <p class="mod-desc">
+              Связывает модули, обрабатывает события формы, горячие клавиши (/, Enter, Esc), переключение темы и синхронизацию вкладок (storage event).
+            </p>
+          </div>
+        </div>
+
+        <div class="flow-ribbon">
+          <span class="flow-node">storage.js</span>
+          <span class="flow-arrow">&#8596;</span>
+          <span class="flow-node accent-node">app.js</span>
+          <span class="flow-arrow">&#8594;</span>
+          <span class="flow-node">store.js</span>
+          <span class="flow-arrow">&#8594;</span>
+          <span class="flow-node">ui.js (DOM)</span>
+        </div>
+
+        <div class="safety-row">
+          <div class="safety-card">
+            <h4>Защита от XSS на уровне архитектуры</h4>
+            <p>
+              Полный отказ от innerHTML: любой текст задачи попадает в DOM только через textContent. Проверено E2E-тестами с инъекциями script и img onerror.
+            </p>
+          </div>
+          <div class="safety-card">
+            <h4>Устойчивый localStorage и anti-FOUC</h4>
+            <p>
+              Мусорный JSON мягко сбрасывается с предупреждением в консоль без падения UI. Микроскрипт в head применяет тему до отрисовки страницы.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <aside class="qa-panel">
+        <div>
+          <h3 class="qa-title">Итоги автоматической проверки</h3>
+          <div class="qa-metrics">
+            <div class="qa-metric">
+              <div class="qa-num">{{UNIT_COUNT}}/{{UNIT_COUNT}}</div>
+              <div class="qa-label">Unit-тестов (node --test)</div>
+            </div>
+            <div class="qa-metric">
+              <div class="qa-num">{{E2E_COUNT}}/{{E2E_COUNT}}</div>
+              <div class="qa-label">E2E-сценариев (Playwright)</div>
+            </div>
+          </div>
+
+          <ul class="qa-list">
+            <li><span class="qa-dot"></span><span>CRUD с реальным F5 на Desktop, Tablet и Mobile 360px</span></li>
+            <li><span class="qa-dot"></span><span>Стресс-тест на 100 задач и перенос 180-символьного слова</span></li>
+            <li><span class="qa-dot"></span><span>Межвкладочная синхронизация, XSS и битый localStorage</span></li>
+            <li><span class="qa-dot"></span><span>Строго 0 console.error, 0 pageerror, 0 HTTP 4xx/5xx</span></li>
+            <li><span class="qa-dot"></span><span>2 раунда визуального аудита скриншотов до финального релиза</span></li>
+          </ul>
+        </div>
+
+        <div class="qa-mini-shot">
+          <img src="{{SHOT_DESKTOP_DARK}}" alt="Темная тема приложения">
+        </div>
+      </aside>
+    </div>
+
+    <div class="slide-footer">
+      <span>ES Modules без сборщиков · Полная воспроизводимость тестов одной командой</span>
+      <span class="slide-num">03 / 04</span>
+    </div>
+  </section>
+
+  <!-- СЛАЙД 4: AI-ПАЙПЛАЙН -->
+  <section class="slide">
+    <div class="slide-top">
+      <div>
+        <span class="eyebrow">AI-пайплайн разработки</span>
+        <h2 class="slide-title">Как AI использовался в работе</h2>
+      </div>
+      <p class="slide-lead">
+        Честная схема взаимодействия: AI ускорил рутину, тесты и аудит, а ключевые инженерные рамки задавались заранее.
+      </p>
+    </div>
+
+    <div class="ai-columns">
+      <article class="ai-card">
+        <span class="ai-step">ЭТАП 01</span>
+        <h3>Проектирование</h3>
+        <p>
+          Зафиксированы продуктовые границы: отказ от Drag-and-Drop в пользу сортировки, простой 5-секундный Undo, 4 компактных модуля без внешних зависимостей.
+        </p>
+        <div class="ai-pill">Архитектура + DoD</div>
+      </article>
+
+      <article class="ai-card">
+        <span class="ai-step">ЭТАП 02</span>
+        <h3>Реализация кода</h3>
+        <p>
+          Агент в IDE (Antigravity) написал HTML-разметку, CSS-токены двух тем и 4 ES-модуля с валидацией схемы localStorage, синхронизацией вкладок и защитой от XSS.
+        </p>
+        <div class="ai-pill">HTML5 + CSS3 + ES Modules</div>
+      </article>
+
+      <article class="ai-card">
+        <span class="ai-step">ЭТАП 03</span>
+        <h3>Автотесты и аудит</h3>
+        <p>
+          Сгенерированы 19 unit-тестов и 8 E2E-сценариев на Playwright. Проведены 2 раунда осмотра скриншотов на 1440px и 360px с исправлением контраста, селекта и отступов.
+        </p>
+        <div class="ai-pill">node --test + Playwright</div>
+      </article>
+
+      <article class="ai-card">
+        <span class="ai-step">ЭТАП 04</span>
+        <h3>Документация и релиз</h3>
+        <p>
+          Отдельный скрипт автоматически собрал эту PDF-презентацию, записал видео-инструкцию и конвертировал ее через FFmpeg. После пуша проверен живой URL на GitHub Pages.
+        </p>
+        <div class="ai-pill">GitHub Pages + FFmpeg</div>
+      </article>
+    </div>
+
+    <div class="ai-summary">
+      <div>
+        <h4>Стек инструментов</h4>
+        <p>
+          AI-агент в среде Antigravity IDE, встроенный тест-раннер Node.js v26, Python Playwright (headless Chromium), FFmpeg 8.1 для MP4/GIF и GitHub CLI для деплоя.
+        </p>
+      </div>
+      <div>
+        <h4>Роль человека в контуре</h4>
+        <p>
+          Постановка UX-требований, отсечение избыточной сложности, pre-flight проверка окружения, ревью визуальных результатов и финальная приемка боевого релиза.
+        </p>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>Живой сайт: <a href="https://owl-builds.github.io/todo-app/">owl-builds.github.io/todo-app</a> · Код: <a href="https://github.com/owl-builds/todo-app">github.com/owl-builds/todo-app</a></span>
+      <span class="slide-num">04 / 04</span>
+    </div>
+  </section>
+
+</body>
+</html>
