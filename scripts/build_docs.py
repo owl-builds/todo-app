@@ -42,16 +42,16 @@ DEMO_OVERLAY_SCRIPT = r"""
           margin-left: -12px;
           margin-top: -12px;
           border-radius: 50%;
-          border: 2.5px solid #4f46e5;
-          background: rgba(79, 70, 229, 0.22);
-          box-shadow: 0 2px 10px rgba(79, 70, 229, 0.35);
+          border: 2.5px solid #3f6a58;
+          background: rgba(63, 106, 88, 0.22);
+          box-shadow: 0 2px 10px rgba(63, 106, 88, 0.32);
           pointer-events: none;
           z-index: 99999;
           transition: transform 110ms ease, background-color 110ms ease;
         }
         #__demo_cursor.is-clicking {
           transform: scale(0.74);
-          background: rgba(79, 70, 229, 0.48);
+          background: rgba(63, 106, 88, 0.48);
         }
         .__demo_ripple {
           position: fixed;
@@ -60,7 +60,7 @@ DEMO_OVERLAY_SCRIPT = r"""
           margin-left: -14px;
           margin-top: -14px;
           border-radius: 50%;
-          border: 2px solid #6366f1;
+          border: 2px solid #3f6a58;
           pointer-events: none;
           z-index: 99998;
           animation: __demo_ripple_anim 420ms ease-out forwards;
@@ -76,11 +76,11 @@ DEMO_OVERLAY_SCRIPT = r"""
           max-width: 380px;
           padding: 10px 14px;
           border-radius: 12px;
-          background: rgba(15, 23, 42, 0.9);
-          color: #f8fafc;
-          border: 1px solid rgba(255, 255, 255, 0.14);
-          box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
-          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+          background: rgba(38, 37, 34, 0.92);
+          color: #faf8f4;
+          border: 1px solid rgba(250, 248, 244, 0.14);
+          box-shadow: 0 10px 28px rgba(38, 37, 34, 0.28);
+          font-family: "Segoe UI Variable Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
           font-size: 13px;
           line-height: 1.4;
           font-weight: 500;
@@ -94,8 +94,8 @@ DEMO_OVERLAY_SCRIPT = r"""
           margin-right: 8px;
           padding: 1px 7px;
           border-radius: 999px;
-          background: #4f46e5;
-          color: #ffffff;
+          background: #3f6a58;
+          color: #faf8f4;
           font-size: 11px;
           font-weight: 700;
         }
@@ -226,7 +226,7 @@ def capture_docs_screenshots(base_url: str) -> dict[str, Path]:
         try:
             # Desktop light & dark
             ctx = browser.new_context(
-                viewport={"width": 1160, "height": 760},
+                viewport={"width": 1160, "height": 860},
                 device_scale_factor=2,
                 color_scheme="light",
             )
@@ -481,7 +481,7 @@ def record_demo_video(base_url: str) -> tuple[Path, Path | None]:
                 "-i",
                 str(raw_webm),
                 "-vf",
-                "fps=10,scale=800:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3",
+                "fps=9,scale=760:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=96[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3",
                 str(gif_out),
             ],
             check=True,
@@ -518,7 +518,7 @@ def main() -> int:
     with local_static_server(ROOT_DIR) as base_url:
         shots = capture_docs_screenshots(base_url)
         print("Screenshots saved:", ", ".join(p.name for p in shots.values()))
-        build_presentation_pdf(shots, unit_count=23, e2e_count=9, qa_dir=qa_dir)
+        build_presentation_pdf(shots, unit_count=24, e2e_count=10, qa_dir=qa_dir)
         if not pdf_only:
             record_demo_video(base_url)
     return 0

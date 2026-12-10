@@ -22,6 +22,7 @@ APP_BUNDLE_FILES = [
     "css/styles.css",
     "js/storage.js",
     "js/store.js",
+    "js/sound.js",
     "js/ui.js",
     "js/app.js",
     "sw.js",
@@ -104,6 +105,7 @@ WCAG_AUDIT_JS = r"""
     { name: 'filter-inactive-count', selector: '.filter-btn:not(.is-active) .filter-count', min: 4.5, prop: 'color' },
     { name: 'progress-text', selector: '#progress-text', min: 4.5, prop: 'color' },
     { name: 'progress-percent', selector: '#progress-percent', min: 4.5, prop: 'color' },
+    { name: 'progress-status', selector: '#progress-status', min: 4.5, prop: 'color' },
     { name: 'prio-high-badge', selector: '.priority-badge.priority-high', min: 4.5, prop: 'color' },
     { name: 'prio-normal-badge', selector: '.priority-badge.priority-normal', min: 4.5, prop: 'color' },
     { name: 'prio-low-badge', selector: '.priority-badge.priority-low', min: 4.5, prop: 'color' },
@@ -270,6 +272,34 @@ def check_wcag_contrast(browser: Browser, base_url: str) -> None:
             page.wait_for_timeout(150)
 
             rows = page.evaluate(WCAG_AUDIT_JS)
+
+            # Дополнительно проверяем контраст бейджа 100% «Все задачи закрыты»
+            unchecked = page.locator(".task-item:not(.is-completed) .task-check")
+            while unchecked.count() > 0:
+                unchecked.first.click()
+            expect(page.locator("#progress-done-badge")).to_be_visible()
+            done_badge_row = page.evaluate(
+                """
+                () => {
+                  const el = document.querySelector('#progress-done-badge');
+                  const parse = (s) => {
+                    const m = s.match(/rgba?\\(\\s*([\\d.]+)[,\\s]+([\\d.]+)[,\\s]+([\\d.]+)/i);
+                    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [0,0,0];
+                  };
+                  const lum = (rgb) => {
+                    const ch = rgb.map((v) => { const s = v/255; return s <= 0.03928 ? s/12.92 : Math.pow((s+0.055)/1.055, 2.4); });
+                    return 0.2126*ch[0] + 0.7152*ch[1] + 0.0722*ch[2];
+                  };
+                  const cs = getComputedStyle(el);
+                  const l1 = lum(parse(cs.color));
+                  const l2 = lum(parse(cs.backgroundColor));
+                  const ratio = Number(((Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05)).toFixed(2));
+                  return { name: 'progress-done-badge', ratio, min: 4.5, pass: ratio >= 4.5 };
+                }
+                """
+            )
+            rows.append(done_badge_row)
+
             text_ratios = [r["ratio"] for r in rows if r["min"] >= 4.5 and not r.get("missing")]
             ui_ratios = [r["ratio"] for r in rows if r["min"] < 4.5 and not r.get("missing")]
 

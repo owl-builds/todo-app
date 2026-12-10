@@ -1,6 +1,6 @@
 // Service Worker со стратегией Network-First и фолбэком на кэш для работы без сети.
 
-const CACHE_NAME = 'todo-app-cache-v2';
+const CACHE_NAME = 'todo-app-cache-v3';
 
 const PRECACHE_ASSETS = [
   './',
@@ -9,6 +9,7 @@ const PRECACHE_ASSETS = [
   './js/app.js',
   './js/store.js',
   './js/storage.js',
+  './js/sound.js',
   './js/ui.js',
   './manifest.webmanifest',
   './icons/icon.svg',

@@ -398,13 +398,13 @@ def test_stress_100_tasks_and_mobile_overflow_and_corrupted_storage(
         a11y_check = page.evaluate(
             """
             () => {
-              const iconButtons = Array.from(document.querySelectorAll('.icon-btn, #theme-toggle, .task-check'));
+              const iconButtons = Array.from(document.querySelectorAll('.icon-btn, #theme-toggle, #sound-toggle, .task-check'));
               const missingLabels = iconButtons
                 .filter((btn) => !btn.getAttribute('aria-label') || btn.getAttribute('aria-label').trim() === '')
                 .map((btn) => btn.className || btn.id);
 
               const touchTargets = Array.from(
-                document.querySelectorAll('.task-check, .icon-btn, #theme-toggle, #add-task-btn, .filter-btn')
+                document.querySelectorAll('.task-check, .icon-btn, #theme-toggle, #sound-toggle, #add-task-btn, .filter-btn')
               ).filter((el) => el.offsetParent !== null);
 
               const smallTargets = touchTargets
@@ -494,6 +494,70 @@ def test_shortcuts_modal_and_smart_focus(browser: Browser, base_url: str) -> Non
         ctx.close()
 
 
+def test_circular_progress_live_date_and_sound(browser: Browser, base_url: str) -> None:
+    ctx, page, errors = open_clean_context(browser, width=1440, height=900)
+    try:
+        page.goto(base_url, wait_until="networkidle")
+
+        # 1. Живая дата в шапке через Intl.DateTimeFormat('ru-RU')
+        date_text = page.locator("#current-date").inner_text().strip()
+        assert len(date_text) >= 8 and "," in date_text, f"Неожиданный формат живой даты: {date_text!r}"
+
+        # 2. Звук по умолчанию выключен, переключение сохраняется после reload
+        sound_btn = page.locator("#sound-toggle")
+        expect(sound_btn).to_have_attribute("aria-pressed", "false")
+        sound_btn.click()
+        expect(sound_btn).to_have_attribute("aria-pressed", "true")
+
+        page.reload(wait_until="networkidle")
+        expect(page.locator("#sound-toggle")).to_have_attribute("aria-pressed", "true")
+        page.locator("#sound-toggle").click()
+        expect(page.locator("#sound-toggle")).to_have_attribute("aria-pressed", "false")
+
+        # 3. Круговой SVG-прогресс и статус 100% «Все задачи закрыты»
+        add_task_ui(page, "Первая задача прогресса", priority="high")
+        add_task_ui(page, "Вторая задача прогресса", priority="normal")
+
+        track = page.locator("#progress-track")
+        ring_fg = page.locator("#progress-ring-fg")
+        badge = page.locator("#progress-done-badge")
+
+        expect(track).to_have_attribute("role", "progressbar")
+        expect(track).to_have_attribute("aria-valuenow", "0")
+        expect(page.locator("#progress-percent")).to_have_text("0%")
+        expect(badge).to_be_hidden()
+
+        offset_0 = float(ring_fg.evaluate("el => parseFloat(el.style.strokeDashoffset)"))
+        assert offset_0 > 200.0, f"Ожидался полный dashoffset при 0%, получено {offset_0}"
+
+        # Выполняем 1 из 2 -> 50%
+        page.locator(".task-item").first.locator(".task-check").click()
+        expect(track).to_have_attribute("aria-valuenow", "50")
+        expect(page.locator("#progress-percent")).to_have_text("50%")
+        expect(badge).to_be_hidden()
+        offset_50 = float(ring_fg.evaluate("el => parseFloat(el.style.strokeDashoffset)"))
+        assert 95.0 < offset_50 < 112.0, f"Ожидался половинный dashoffset при 50%, получено {offset_50}"
+
+        # Выполняем 2 из 2 -> 100% + плашка «Все задачи закрыты»
+        page.locator(".task-item").last.locator(".task-check").click()
+        expect(track).to_have_attribute("aria-valuenow", "100")
+        expect(page.locator("#progress-percent")).to_have_text("100%")
+        expect(badge).to_be_visible()
+        expect(badge).to_have_text("Все задачи закрыты")
+        expect(page.locator("#progress-status")).to_contain_text("выполнены")
+        offset_100 = float(ring_fg.evaluate("el => parseFloat(el.style.strokeDashoffset)"))
+        assert offset_100 < 1.0, f"Ожидался нулевой dashoffset при 100%, получено {offset_100}"
+
+        # Снимаем отметку -> плашка снова скрывается
+        page.locator(".task-item").first.locator(".task-check").click()
+        expect(track).to_have_attribute("aria-valuenow", "50")
+        expect(badge).to_be_hidden()
+
+        errors.assert_clean("circular_progress_date_sound")
+    finally:
+        ctx.close()
+
+
 def main() -> int:
     tests = [
         ("CRUD + reload (Desktop / Tablet / Mobile)", test_crud_with_reloads_across_viewports),
@@ -505,6 +569,7 @@ def main() -> int:
         ("Защита от XSS-инъекций", test_xss_safety),
         ("Битый localStorage, 360px overflow, A11y и 100 задач", test_stress_100_tasks_and_mobile_overflow_and_corrupted_storage),
         ("Модалка горячих клавиш (?) и умный перенос фокуса", test_shortcuts_modal_and_smart_focus),
+        ("Круговой SVG-прогресс, статус 100%, живая дата и звук", test_circular_progress_live_date_and_sound),
     ]
 
     passed = 0

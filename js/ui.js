@@ -2,6 +2,7 @@
 // Весь пользовательский текст выводится строго через textContent (полный отказ от innerHTML).
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const RING_CIRCUMFERENCE = 2 * Math.PI * 33; // r = 33 -> 207.345
 
 const PRIORITY_META = Object.freeze({
   high: { label: 'Высокий', className: 'priority-high' },
@@ -76,6 +77,20 @@ function createSvgIcon(name) {
     addPath('M6.5 7.5L3.5 10.5L6.5 13.5M4 10.5h7.2a4 4 0 1 1 0 8H9.5', {
       strokeWidth: '1.8',
     });
+  } else if (name === 'sound-on') {
+    addPath('M3.8 8.2h2.8l3.6-3.1v9.8l-3.6-3.1H3.8a.8.8 0 0 1-.8-.8V9a.8.8 0 0 1 .8-.8z', {
+      strokeWidth: '1.6',
+    });
+    addPath('M13.2 7.2a4 4 0 0 1 0 5.6M15.4 5a7 7 0 0 1 0 10', {
+      strokeWidth: '1.6',
+    });
+  } else if (name === 'sound-off') {
+    addPath('M3.8 8.2h2.8l3.6-3.1v9.8l-3.6-3.1H3.8a.8.8 0 0 1-.8-.8V9a.8.8 0 0 1 .8-.8z', {
+      strokeWidth: '1.6',
+    });
+    addPath('M13.2 7.8l4 4.4M17.2 7.8l-4 4.4', {
+      strokeWidth: '1.7',
+    });
   }
 
   return svg;
@@ -83,6 +98,7 @@ function createSvgIcon(name) {
 
 export function createUI() {
   const els = {
+    currentDate: document.getElementById('current-date'),
     form: document.getElementById('task-form'),
     input: document.getElementById('task-input'),
     charCounter: document.getElementById('char-counter'),
@@ -92,7 +108,9 @@ export function createUI() {
     progressText: document.getElementById('progress-text'),
     progressPercent: document.getElementById('progress-percent'),
     progressTrack: document.getElementById('progress-track'),
-    progressFill: document.getElementById('progress-fill'),
+    progressRingFg: document.getElementById('progress-ring-fg'),
+    progressStatus: document.getElementById('progress-status'),
+    progressDoneBadge: document.getElementById('progress-done-badge'),
     toolbar: document.getElementById('toolbar'),
     filterButtons: Array.from(document.querySelectorAll('#filter-group [data-filter]')),
     countAll: document.getElementById('count-all'),
@@ -108,6 +126,8 @@ export function createUI() {
     emptyFilteredText: document.getElementById('empty-filtered-text'),
     loadSamplesBtn: document.getElementById('load-samples-btn'),
     resetFiltersBtn: document.getElementById('reset-filters-btn'),
+    soundToggle: document.getElementById('sound-toggle'),
+    soundIconSlot: document.getElementById('sound-icon-slot'),
     themeToggle: document.getElementById('theme-toggle'),
     themeIconSlot: document.getElementById('theme-icon-slot'),
     toast: document.getElementById('toast'),
@@ -126,6 +146,41 @@ export function createUI() {
   let toastTimer = null;
   let toastActionHandler = null;
   let lastFocusedBeforeModal = null;
+
+  if (els.progressRingFg) {
+    els.progressRingFg.style.strokeDasharray = `${RING_CIRCUMFERENCE.toFixed(3)}`;
+    els.progressRingFg.style.strokeDashoffset = `${RING_CIRCUMFERENCE.toFixed(3)}`;
+  }
+
+  function renderCurrentDate(date = new Date()) {
+    if (!els.currentDate) {
+      return;
+    }
+    try {
+      const dayMonth = new Intl.DateTimeFormat('ru-RU', {
+        day: 'numeric',
+        month: 'long',
+      }).format(date);
+      const weekday = new Intl.DateTimeFormat('ru-RU', {
+        weekday: 'long',
+      }).format(date);
+      els.currentDate.textContent = `${dayMonth}, ${weekday}`;
+    } catch {
+      els.currentDate.textContent = 'Сегодня';
+    }
+  }
+
+  function renderSoundToggle(enabled) {
+    const isOn = Boolean(enabled);
+    els.soundIconSlot.replaceChildren(createSvgIcon(isOn ? 'sound-on' : 'sound-off'));
+    els.soundToggle.classList.toggle('is-active', isOn);
+    els.soundToggle.setAttribute('aria-pressed', String(isOn));
+    const label = isOn ? 'Выключить звук интерфейса' : 'Включить звук интерфейса';
+    els.soundToggle.setAttribute('aria-label', label);
+    els.soundToggle.setAttribute('title', label);
+  }
+
+  renderCurrentDate();
 
   function renderTheme(theme) {
     document.documentElement.dataset.theme = theme;
@@ -180,10 +235,31 @@ export function createUI() {
       return;
     }
 
+    const isAllDone = stats.total >= 1 && stats.progress === 100;
     els.progressText.textContent = `Выполнено ${stats.completed} из ${stats.total}`;
     els.progressPercent.textContent = `${stats.progress}%`;
-    els.progressFill.style.width = `${stats.progress}%`;
     els.progressTrack.setAttribute('aria-valuenow', String(stats.progress));
+
+    if (els.progressRingFg) {
+      const offset = RING_CIRCUMFERENCE * (1 - stats.progress / 100);
+      els.progressRingFg.style.strokeDashoffset = `${offset.toFixed(3)}`;
+    }
+
+    if (els.progressDoneBadge) {
+      els.progressDoneBadge.hidden = !isAllDone;
+    }
+
+    if (els.progressStatus) {
+      if (isAllDone) {
+        els.progressStatus.textContent = 'Отличный темп: все запланированные дела выполнены.';
+      } else if (stats.completed === 0) {
+        els.progressStatus.textContent = `В работе задач: ${stats.active}. Начните с самого важного.`;
+      } else if (stats.progress >= 50) {
+        els.progressStatus.textContent = `Больше половины готово: осталось закрыть ${stats.active}.`;
+      } else {
+        els.progressStatus.textContent = `Хороший старт: осталось закрыть задач: ${stats.active}.`;
+      }
+    }
   }
 
   function renderToolbar({ stats, filter, sort, search }) {
@@ -531,6 +607,8 @@ export function createUI() {
 
   return {
     els,
+    renderCurrentDate,
+    renderSoundToggle,
     renderTheme,
     renderSelectedPriority,
     updateCharCounter,

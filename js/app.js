@@ -3,15 +3,19 @@
 import {
   STORAGE_KEY,
   THEME_KEY,
+  SOUND_KEY,
   MAX_TITLE_LENGTH,
   loadTasks,
   saveTasks,
   loadTheme,
   saveTheme,
+  loadSoundEnabled,
+  saveSoundEnabled,
   serializeBackup,
   parseBackupJson,
 } from './storage.js';
 import { createStore } from './store.js';
+import { SoundEngine } from './sound.js';
 import { createUI } from './ui.js';
 
 const UNDO_DURATION_MS = 5000;
@@ -61,6 +65,7 @@ function formatBackupFilename(date = new Date()) {
 function initApp() {
   const loaded = loadTasks();
   const store = createStore({ initialTasks: loaded.tasks });
+  const sound = new SoundEngine(loadSoundEnabled());
   const ui = createUI();
 
   let selectedPriority = 'normal';
@@ -68,6 +73,7 @@ function initApp() {
   let currentTheme = resolveInitialTheme();
 
   ui.renderTheme(currentTheme);
+  ui.renderSoundToggle(sound.isEnabled());
   ui.renderSelectedPriority(selectedPriority);
 
   function persist() {
@@ -111,6 +117,7 @@ function initApp() {
         if (undone.ok) {
           persist();
           render();
+          sound.play('undo');
           ui.announce('Действие отменено');
         }
       },
@@ -147,6 +154,7 @@ function initApp() {
 
     persist();
     render();
+    sound.play('add');
     ui.announce(`Добавлена задача: ${res.task.title}`);
     ui.els.input.focus();
   }
@@ -158,6 +166,8 @@ function initApp() {
     }
     persist();
     render();
+    const stats = store.getStats();
+    sound.play(res.task.completed && stats.progress === 100 ? 'done' : 'toggle');
     ui.announce(res.task.completed ? 'Задача выполнена' : 'Задача возвращена в активные');
   }
 
@@ -198,6 +208,7 @@ function initApp() {
     // Сохраняем синхронно до визуального исчезновения, чтобы мгновенная перезагрузка не потеряла удаление.
     persist();
     triggerUndoToast(res.undo.message);
+    sound.play('delete');
     ui.announce('Задача удалена');
 
     const stats = store.getStats();
@@ -286,6 +297,7 @@ function initApp() {
     persist();
     render();
     triggerUndoToast(res.undo.message);
+    sound.play('delete');
     ui.announce(res.undo.message);
   }
 
@@ -295,13 +307,26 @@ function initApp() {
     editingId = null;
     persist();
     render();
+    sound.play('add');
     ui.announce('Загружены примеры задач');
+  }
+
+  function handleSoundToggle() {
+    const nextEnabled = !sound.isEnabled();
+    sound.setEnabled(nextEnabled);
+    saveSoundEnabled(nextEnabled);
+    ui.renderSoundToggle(nextEnabled);
+    if (nextEnabled) {
+      sound.play('toggle');
+    }
+    ui.announce(nextEnabled ? 'Звук интерфейса включен' : 'Звук интерфейса выключен');
   }
 
   function handleThemeToggle() {
     currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
     saveTheme(currentTheme);
     ui.renderTheme(currentTheme);
+    sound.play('click');
     ui.announce(currentTheme === 'dark' ? 'Включена темная тема' : 'Включена светлая тема');
   }
 
@@ -365,6 +390,7 @@ function initApp() {
     store.resetViewFilters();
     render();
   });
+  ui.els.soundToggle.addEventListener('click', handleSoundToggle);
   ui.els.themeToggle.addEventListener('click', handleThemeToggle);
   ui.els.exportJsonBtn.addEventListener('click', handleExportJson);
   ui.els.importJsonBtn.addEventListener('click', () => ui.els.importFileInput.click());
@@ -436,6 +462,11 @@ function initApp() {
         currentTheme = nextTheme;
         ui.renderTheme(currentTheme);
       }
+    }
+    if (event.key === SOUND_KEY || event.key === null) {
+      const nextSound = loadSoundEnabled();
+      sound.setEnabled(nextSound);
+      ui.renderSoundToggle(nextSound);
     }
   });
 

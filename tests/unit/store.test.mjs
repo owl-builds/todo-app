@@ -5,10 +5,13 @@ import { createStore, MAX_TITLE_LENGTH } from '../../js/store.js';
 import {
   STORAGE_KEY,
   THEME_KEY,
+  SOUND_KEY,
   loadTasks,
   saveTasks,
   loadTheme,
   saveTheme,
+  loadSoundEnabled,
+  saveSoundEnabled,
   sanitizeTask,
   serializeBackup,
   parseBackupJson,
@@ -393,6 +396,17 @@ describe('storage.js: сериализация, валидация и отказ
     assert.equal(loadTheme(mem), 'dark');
     assert.equal(saveTheme('neon', mem), false);
     assert.equal(mem.getItem(THEME_KEY), 'dark');
+  });
+
+  it('безопасно сохраняет и читает настройку звука (по умолчанию выкл)', () => {
+    const mem = createMemoryStorage();
+    assert.equal(loadSoundEnabled(mem), false);
+    assert.equal(saveSoundEnabled(true, mem), true);
+    assert.equal(loadSoundEnabled(mem), true);
+    assert.equal(mem.getItem(SOUND_KEY), 'on');
+    assert.equal(saveSoundEnabled(false, mem), true);
+    assert.equal(loadSoundEnabled(mem), false);
+    assert.equal(mem.getItem(SOUND_KEY), 'off');
   });
 
   it('serializeBackup и parseBackupJson корректно экспортируют и валидируют бэкап', () => {

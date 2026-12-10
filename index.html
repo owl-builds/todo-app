@@ -9,7 +9,7 @@
   <meta property="og:description" content="Быстрый и аккуратный To-Do List без лишнего шума, полностью автономный на HTML, CSS и Vanilla JS.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://owl-builds.github.io/todo-app/">
-  <meta name="theme-color" content="#4f46e5">
+  <meta name="theme-color" content="#3f6a58">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <script>
@@ -38,19 +38,32 @@
         </span>
         <div class="brand-text">
           <h1 class="app-title">Список задач</h1>
-          <p class="app-subtitle">Фокус на главном без лишнего шума</p>
+          <p id="current-date" class="app-subtitle" aria-label="Текущая дата"></p>
         </div>
       </div>
 
-      <button
-        id="theme-toggle"
-        class="theme-btn"
-        type="button"
-        aria-label="Переключить тему оформления"
-        title="Переключить тему оформления"
-      >
-        <span id="theme-icon-slot"></span>
-      </button>
+      <div class="header-controls" role="group" aria-label="Настройки интерфейса">
+        <button
+          id="sound-toggle"
+          class="header-btn"
+          type="button"
+          aria-pressed="false"
+          aria-label="Включить звук интерфейса"
+          title="Включить звук интерфейса"
+        >
+          <span id="sound-icon-slot"></span>
+        </button>
+
+        <button
+          id="theme-toggle"
+          class="header-btn"
+          type="button"
+          aria-label="Переключить тему оформления"
+          title="Переключить тему оформления"
+        >
+          <span id="theme-icon-slot"></span>
+        </button>
+      </div>
     </header>
 
     <main>
@@ -95,20 +108,28 @@
       </section>
 
       <section id="progress-section" class="progress-section" aria-label="Прогресс выполнения" hidden>
-        <div class="progress-header">
-          <span id="progress-text">Выполнено 0 из 0</span>
-          <span id="progress-percent" class="progress-percent">0%</span>
-        </div>
         <div
           id="progress-track"
-          class="progress-track"
+          class="progress-ring"
           role="progressbar"
           aria-valuemin="0"
           aria-valuemax="100"
           aria-valuenow="0"
           aria-label="Доля выполненных задач"
         >
-          <div id="progress-fill" class="progress-fill"></div>
+          <svg class="ring-svg" viewBox="0 0 80 80" aria-hidden="true">
+            <circle class="ring-bg" cx="40" cy="40" r="33"></circle>
+            <circle class="ring-fg" id="progress-ring-fg" cx="40" cy="40" r="33"></circle>
+          </svg>
+          <span id="progress-percent" class="ring-percent">0%</span>
+        </div>
+
+        <div class="progress-details">
+          <div class="progress-top">
+            <span id="progress-text" class="progress-text">Выполнено 0 из 0</span>
+            <span id="progress-done-badge" class="progress-done-badge" hidden>Все задачи закрыты</span>
+          </div>
+          <p id="progress-status" class="progress-status"></p>
         </div>
       </section>
 

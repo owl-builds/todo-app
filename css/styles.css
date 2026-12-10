@@ -1,92 +1,104 @@
-/* Дизайн-токены светлой темы (эстетика Linear / Things 3) */
+/* Дизайн-токены светлой темы: палитра «Керамика» (теплый камень, молочный фарфор, шалфей) */
 :root {
   color-scheme: light;
 
-  --bg: #f6f7f9;
-  --surface: #ffffff;
-  --surface-subtle: #f3f4f7;
-  --surface-elevated: #ffffff;
-  --surface-hover: #f8f9fb;
-  --border: #e4e7ee;
-  --border-strong: #c6cddb;
-  --checkbox-border: #7f899d;
+  --bg: #efece6;
+  --surface: #faf8f4;
+  --surface-subtle: #e5e0d6;
+  --surface-elevated: #faf8f4;
+  --surface-hover: #f4f1eb;
+  --border: rgba(38, 37, 34, 0.12);
+  --border-strong: rgba(38, 37, 34, 0.24);
+  --checkbox-border: #7c766b;
 
-  --text: #111827;
-  --text-secondary: #3f4857;
-  --text-muted: #555e70;
-  --text-completed: #5f687a;
+  --text: #262522;
+  --text-secondary: #46433c;
+  --text-muted: #5c5850;
+  --text-completed: #615d54;
 
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-text: #4338ca;
-  --accent-soft: rgba(79, 70, 229, 0.1);
-  --accent-ring: rgba(79, 70, 229, 0.28);
+  --accent: #3f6a58;
+  --accent-hover: #335849;
+  --accent-on: #faf8f4;
+  --accent-text: #2e5344;
+  --accent-soft: rgba(63, 106, 88, 0.12);
+  --accent-ring: rgba(63, 106, 88, 0.28);
 
-  --danger: #b91c1c;
-  --danger-soft: rgba(185, 28, 28, 0.1);
+  --danger: #a33a22;
+  --danger-soft: rgba(163, 58, 34, 0.11);
 
-  --prio-high: #b91c1c;
-  --prio-high-bg: rgba(220, 38, 38, 0.09);
-  --prio-normal: #1d4ed8;
-  --prio-normal-bg: rgba(37, 99, 235, 0.09);
-  --prio-low: #047857;
-  --prio-low-bg: rgba(5, 150, 105, 0.1);
+  --prio-high: #a3472f;
+  --prio-high-bg: rgba(163, 71, 47, 0.11);
+  --prio-high-border: rgba(163, 71, 47, 0.36);
+  --prio-normal: #855210;
+  --prio-normal-bg: rgba(180, 118, 28, 0.13);
+  --prio-normal-border: rgba(154, 96, 18, 0.35);
+  --prio-low: #345e4c;
+  --prio-low-bg: rgba(63, 106, 88, 0.11);
+  --prio-low-border: rgba(63, 106, 88, 0.36);
 
-  --toast-bg: #171923;
-  --toast-text: #f9fafb;
-  --toast-border: rgba(255, 255, 255, 0.1);
-  --toast-action: #a5b4fc;
+  --toast-bg: #262522;
+  --toast-text: #faf8f4;
+  --toast-border: rgba(250, 248, 244, 0.14);
+  --toast-action: #93d1b6;
+  --toast-action-bg: rgba(147, 209, 182, 0.16);
+  --toast-action-bg-hover: rgba(147, 209, 182, 0.26);
 
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
-  --shadow-toast: 0 12px 32px rgba(15, 23, 42, 0.24);
+  --shadow-card: 0 10px 28px rgba(38, 37, 34, 0.06), 0 2px 6px rgba(38, 37, 34, 0.04);
+  --shadow-toast: 0 14px 36px rgba(38, 37, 34, 0.22);
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --font-sans: "Segoe UI Variable Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-/* Дизайн-токены темной темы */
+/* Дизайн-токены темной темы: теплый сланец, слоновая кость и светлый шалфей */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0c0e14;
-  --surface: #141720;
-  --surface-subtle: #1b1f2c;
-  --surface-elevated: #262c3f;
-  --surface-hover: #181c28;
-  --border: #252a3a;
-  --border-strong: #3c4560;
-  --checkbox-border: #6c7794;
+  --bg: #171a19;
+  --surface: #202523;
+  --surface-subtle: #2a302e;
+  --surface-elevated: #343c39;
+  --surface-hover: #252b29;
+  --border: rgba(234, 230, 223, 0.11);
+  --border-strong: rgba(234, 230, 223, 0.22);
+  --checkbox-border: #828985;
 
-  --text: #f3f4f8;
-  --text-secondary: #cbd2df;
-  --text-muted: #9aa4b8;
-  --text-completed: #8f99ae;
+  --text: #eae6df;
+  --text-secondary: #ccc7be;
+  --text-muted: #a8a49b;
+  --text-completed: #9e9a91;
 
-  --accent: #5255e0;
-  --accent-hover: #4649d4;
-  --accent-text: #a5b4fc;
-  --accent-soft: rgba(99, 102, 241, 0.2);
-  --accent-ring: rgba(129, 140, 248, 0.35);
+  --accent: #74b096;
+  --accent-hover: #86c0a7;
+  --accent-on: #141917;
+  --accent-text: #8cc8ae;
+  --accent-soft: rgba(116, 176, 150, 0.16);
+  --accent-ring: rgba(116, 176, 150, 0.34);
 
-  --danger: #fca5a5;
-  --danger-soft: rgba(248, 113, 113, 0.16);
+  --danger: #f29c84;
+  --danger-soft: rgba(240, 135, 109, 0.16);
 
-  --prio-high: #fca5a5;
-  --prio-high-bg: rgba(248, 113, 113, 0.16);
-  --prio-normal: #93c5fd;
-  --prio-normal-bg: rgba(96, 165, 250, 0.16);
-  --prio-low: #6ee7b7;
-  --prio-low-bg: rgba(52, 211, 153, 0.16);
+  --prio-high: #f29c84;
+  --prio-high-bg: rgba(224, 123, 96, 0.16);
+  --prio-high-border: rgba(242, 156, 132, 0.36);
+  --prio-normal: #e5bc74;
+  --prio-normal-bg: rgba(229, 188, 116, 0.15);
+  --prio-normal-border: rgba(229, 188, 116, 0.36);
+  --prio-low: #8cc8ae;
+  --prio-low-bg: rgba(116, 176, 150, 0.16);
+  --prio-low-border: rgba(140, 200, 174, 0.36);
 
-  --toast-bg: #1e2333;
-  --toast-text: #f3f4f8;
-  --toast-border: #343c54;
-  --toast-action: #a5b4fc;
+  --toast-bg: #2a302e;
+  --toast-text: #eae6df;
+  --toast-border: rgba(234, 230, 223, 0.16);
+  --toast-action: #8cc8ae;
+  --toast-action-bg: rgba(140, 200, 174, 0.16);
+  --toast-action-bg-hover: rgba(140, 200, 174, 0.26);
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 28px rgba(0, 0, 0, 0.25);
-  --shadow-toast: 0 14px 36px rgba(0, 0, 0, 0.5);
+  --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.18);
+  --shadow-toast: 0 16px 40px rgba(0, 0, 0, 0.48);
 }
 
 *,
@@ -165,15 +177,15 @@ button {
 
 .brand-mark {
   flex-shrink: 0;
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   background: var(--accent);
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+  color: var(--accent-on);
+  box-shadow: 0 4px 12px rgba(63, 106, 88, 0.24);
 }
 
 .brand-mark svg {
@@ -199,27 +211,41 @@ button {
   color: var(--text-muted);
 }
 
-.theme-btn {
+.header-controls {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-btn {
   flex-shrink: 0;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: 11px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 2px 6px rgba(38, 37, 34, 0.04);
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
 }
 
-.theme-btn:hover {
+.header-btn:hover {
   background: var(--surface-subtle);
   border-color: var(--border-strong);
   color: var(--text);
 }
 
-.theme-btn:focus-visible,
+.header-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--prio-low-border);
+  color: var(--accent-text);
+}
+
+.header-btn:focus-visible,
 .btn:focus-visible,
 .icon-btn:focus-visible,
 .priority-pill:focus-visible,
@@ -306,7 +332,7 @@ button {
 }
 
 .char-counter.is-warn {
-  color: #d97706;
+  color: var(--prio-normal);
 }
 
 .char-counter.is-limit {
@@ -350,19 +376,19 @@ button {
 
 .priority-pill.priority-high.is-active {
   background: var(--prio-high-bg);
-  border-color: rgba(220, 38, 38, 0.35);
+  border-color: var(--prio-high-border);
   color: var(--prio-high);
 }
 
 .priority-pill.priority-normal.is-active {
   background: var(--prio-normal-bg);
-  border-color: rgba(37, 99, 235, 0.35);
+  border-color: var(--prio-normal-border);
   color: var(--prio-normal);
 }
 
 .priority-pill.priority-low.is-active {
   background: var(--prio-low-bg);
-  border-color: rgba(5, 150, 105, 0.35);
+  border-color: var(--prio-low-border);
   color: var(--prio-low);
 }
 
@@ -407,7 +433,7 @@ button {
 
 .btn-primary {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--accent-on);
 }
 
 .btn-primary:hover {
@@ -440,41 +466,95 @@ button {
   font-size: 13px;
 }
 
-/* Полоса прогресса */
+/* Карточка кругового SVG-прогресса и статуса дня */
 .progress-section {
-  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
 }
 
-.progress-header {
+.progress-ring {
+  position: relative;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring-svg {
+  width: 64px;
+  height: 64px;
+  transform: rotate(-90deg);
+}
+
+.ring-bg {
+  fill: none;
+  stroke: var(--surface-subtle);
+  stroke-width: 7;
+}
+
+.ring-fg {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ring-percent {
+  position: absolute;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.progress-details {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.progress-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.progress-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.progress-status {
+  margin: 0;
   font-size: 13px;
   color: var(--text-muted);
-  margin-bottom: 7px;
 }
 
-.progress-percent {
-  font-weight: 600;
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
-.progress-track {
-  width: 100%;
-  height: 5px;
-  border-radius: 999px;
-  background: var(--surface-subtle);
-  overflow: hidden;
-  border: 1px solid var(--border);
-}
-
-.progress-fill {
-  height: 100%;
-  width: 0%;
+.progress-done-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
   border-radius: 999px;
   background: var(--accent);
-  transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  color: var(--accent-on);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 /* Панель фильтров, поиска и сортировки */
@@ -654,7 +734,7 @@ button {
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background-color: var(--surface);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M6 8l4 4 4-4' stroke='%236b7280' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M6 8l4 4 4-4' stroke='%235c5850' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
   background-size: 16px 16px;
@@ -668,7 +748,7 @@ button {
 }
 
 :root[data-theme="dark"] .sort-select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M6 8l4 4 4-4' stroke='%23939db2' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M6 8l4 4 4-4' stroke='%23a8a49b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 .sort-select:hover {
@@ -746,7 +826,7 @@ button {
 .task-check.is-checked .task-check-box {
   background: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
+  color: var(--accent-on);
 }
 
 .task-check-box svg {
@@ -999,7 +1079,7 @@ button {
   padding: 4px 12px;
   border: 0;
   border-radius: 7px;
-  background: rgba(165, 180, 252, 0.16);
+  background: var(--toast-action-bg);
   color: var(--toast-action);
   font-size: 13px;
   font-weight: 600;
@@ -1007,15 +1087,15 @@ button {
 }
 
 .toast-undo-btn:hover {
-  background: rgba(165, 180, 252, 0.26);
+  background: var(--toast-action-bg-hover);
 }
 
 .toast.is-error {
-  border-color: rgba(248, 113, 113, 0.45);
+  border-color: rgba(242, 156, 132, 0.45);
 }
 
 .toast.is-error .toast-progress {
-  background: #f87171;
+  background: #f29c84;
 }
 
 .toast-progress {
@@ -1206,6 +1286,21 @@ button {
 
   .composer-card {
     padding: 12px;
+  }
+
+  .progress-section {
+    padding: 12px 14px;
+    gap: 12px;
+  }
+
+  .progress-ring,
+  .ring-svg {
+    width: 56px;
+    height: 56px;
+  }
+
+  .ring-percent {
+    font-size: 12px;
   }
 
   .composer-footer {

@@ -2,6 +2,7 @@
 
 export const STORAGE_KEY = 'todo_app_state_v1';
 export const THEME_KEY = 'todo_app_theme_v1';
+export const SOUND_KEY = 'todo_app_sound_v1';
 export const SCHEMA_VERSION = 1;
 export const MAX_TITLE_LENGTH = 280;
 
@@ -165,6 +166,30 @@ export function saveTheme(theme, storage = getDefaultStorage()) {
     return true;
   } catch (err) {
     console.warn('[storage] Не удалось сохранить тему:', err);
+    return false;
+  }
+}
+
+export function loadSoundEnabled(storage = getDefaultStorage()) {
+  if (!storage) {
+    return false;
+  }
+  try {
+    return storage.getItem(SOUND_KEY) === 'on';
+  } catch {
+    return false;
+  }
+}
+
+export function saveSoundEnabled(enabled, storage = getDefaultStorage()) {
+  if (!storage) {
+    return false;
+  }
+  try {
+    storage.setItem(SOUND_KEY, enabled ? 'on' : 'off');
+    return true;
+  } catch (err) {
+    console.warn('[storage] Не удалось сохранить настройку звука:', err);
     return false;
   }
 }
